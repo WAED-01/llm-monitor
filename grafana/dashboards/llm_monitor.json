@@ -1,0 +1,111 @@
+{
+  "title": "LLM Monitor — Observability Dashboard",
+  "uid": "llm-monitor-v1",
+  "version": 1,
+  "schemaVersion": 38,
+  "refresh": "15s",
+  "time": { "from": "now-6h", "to": "now" },
+  "timezone": "browser",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Total Calls (24h)",
+      "gridPos": { "x": 0, "y": 0, "w": 4, "h": 4 },
+      "targets": [{ "expr": "llm_total_calls", "datasource": "Prometheus" }],
+      "options": { "colorMode": "background", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "color": "blue", "value": null }] } } }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Injection Attempts",
+      "gridPos": { "x": 4, "y": 0, "w": 4, "h": 4 },
+      "targets": [{ "expr": "llm_injection_attempts", "datasource": "Prometheus" }],
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] } } }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Avg Factual Confidence",
+      "gridPos": { "x": 8, "y": 0, "w": 4, "h": 4 },
+      "targets": [{ "expr": "llm_avg_factual_confidence", "datasource": "Prometheus" }],
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "min": 0, "max": 1, "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "color": "red", "value": null }, { "color": "yellow", "value": 0.6 }, { "color": "green", "value": 0.8 }] } } }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Avg Grounding Score",
+      "gridPos": { "x": 12, "y": 0, "w": 4, "h": 4 },
+      "targets": [{ "expr": "llm_avg_grounding", "datasource": "Prometheus" }],
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "min": 0, "max": 1, "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "color": "red", "value": null }, { "color": "yellow", "value": 0.6 }, { "color": "green", "value": 0.8 }] } } }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Avg Response Quality",
+      "gridPos": { "x": 16, "y": 0, "w": 4, "h": 4 },
+      "targets": [{ "expr": "llm_avg_response_quality", "datasource": "Prometheus" }],
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "min": 0, "max": 1, "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "color": "red", "value": null }, { "color": "yellow", "value": 0.6 }, { "color": "green", "value": 0.8 }] } } }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Avg Latency",
+      "gridPos": { "x": 20, "y": 0, "w": 4, "h": 4 },
+      "targets": [{ "expr": "llm_avg_latency_ms", "datasource": "Prometheus" }],
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": { "defaults": { "unit": "ms", "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 2000 }, { "color": "red", "value": 5000 }] } } }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Hallucination Scores Over Time",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "llm_avg_factual_confidence", "legendFormat": "Factual Confidence", "datasource": "Prometheus" },
+        { "expr": "llm_avg_grounding", "legendFormat": "Grounding", "datasource": "Prometheus" },
+        { "expr": "llm_avg_response_quality", "legendFormat": "Response Quality", "datasource": "Prometheus" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percentunit", "min": 0, "max": 1, "custom": { "lineWidth": 2, "fillOpacity": 10 } } },
+      "options": { "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Latency Over Time (ms)",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "llm_avg_latency_ms", "legendFormat": "Avg Latency", "datasource": "Prometheus" },
+        { "expr": "llm_p95_latency_ms", "legendFormat": "P95 Latency", "datasource": "Prometheus" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms", "custom": { "lineWidth": 2, "fillOpacity": 5 } } }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Injection Attempts Over Time",
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "llm_injection_attempts", "legendFormat": "Injection Attempts", "datasource": "Prometheus" },
+        { "expr": "llm_flagged_ratio * 100", "legendFormat": "Flagged %", "datasource": "Prometheus" }
+      ],
+      "fieldConfig": { "defaults": { "custom": { "lineWidth": 2 } }, "overrides": [{ "matcher": { "id": "byName", "options": "Injection Attempts" }, "properties": [{ "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }] }] }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Token Usage Over Time",
+      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "llm_total_tokens", "legendFormat": "Total Tokens", "datasource": "Prometheus" },
+        { "expr": "llm_avg_tokens_per_call", "legendFormat": "Avg Tokens/Call", "datasource": "Prometheus" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "lineWidth": 2, "fillOpacity": 5 } } }
+    }
+  ]
+}

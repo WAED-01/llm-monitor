@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "llm_monitor"
+    static_configs:
+      # host.docker.internal resolves to your host machine from inside Docker
+      # On Linux, replace with your actual LAN IP if host.docker.internal doesn't work
+      - targets: ["host.docker.internal:8001"]
+    metrics_path: /metrics
+    scheme: http
